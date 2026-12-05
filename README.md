@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🚀 Drop Tower Telemetry Lab
+# Drop Tower Telemetry Lab
 
 ### Interactive 3D Physics Simulation
 
@@ -16,7 +16,7 @@ Explore free fall, gravitational acceleration, apparent weightlessness, and magn
 </p>
 
 <p>
-  <a href="https://drop-tower-telemetry-lab.vercel.app"><strong>🔴 Live Demo</strong></a>
+  <a href="https://drop-tower-telemetry-lab.vercel.app"><strong>Live Demo</strong></a>
   &nbsp;•&nbsp;
   <a href="https://github.com/Niazul11/drop-tower-telemetry-lab"><strong>GitHub Repository</strong></a>
 </p>
@@ -24,14 +24,14 @@ Explore free fall, gravitational acceleration, apparent weightlessness, and magn
 <br />
 
 <a href="https://drop-tower-telemetry-lab.vercel.app">
-  <img src="https://raw.githubusercontent.com/Niazul11/drop-tower-telemetry-lab/main/Screenshots/1.png" alt="Drop Tower Telemetry Lab Preview" width="100%" style="border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+  <img src="https://raw.githubusercontent.com/Niazul11/drop-tower-telemetry-lab/main/Screenshots/1.png" alt="Drop Tower Telemetry Lab Preview" width="100%" >
 </a>
 
 </div>
 
 ---
 
-## 📖 Overview
+## Overview
 
 **Drop Tower Telemetry Lab** is an interactive browser-based 3D physics simulation built around a virtual drop-tower experiment.
 
@@ -41,30 +41,30 @@ The application combines interactive 3D visualization, physics simulation, telem
 
 ---
 
-## ✨ Features
+## Features
 
-### 🧊 3D Simulation
+### 3D Simulation
 - Interactive Three.js/WebGL drop-tower environment
 - 3D tower and capsule visualization
 - Free-fall motion
 - Magnetic eddy-current braking visualization
 - Interactive camera controls
 
-### ⚙️ Experiment Configuration
+### Experiment Configuration
 - Configurable drop height
 - Earth, Moon, Mars, and Jupiter gravity environments
 - Gravity-dependent simulation behavior
 - Experiment parameter preview
 - Countdown and release sequence
 
-### 📊 Telemetry & Results
+### Telemetry & Results
 - Altitude and velocity tracking
 - Acceleration & G-force visualization
 - Simulation time and telemetry charts
 - Fall duration and maximum velocity
 - Peak G-force & gravity environment comparison
 
-### 🎨 User Experience
+### User Experience
 - Responsive mobile, tablet, laptop, and desktop layouts
 - Dark mode, light mode, and system theme preference
 - High-contrast mode & reduced-motion support
@@ -73,7 +73,7 @@ The application combines interactive 3D visualization, physics simulation, telem
 
 ---
 
-## 🪐 Gravity Environments
+## Gravity Environments
 
 The simulation supports multiple gravitational environments to demonstrate how gravitational acceleration affects the simulated drop.
 
@@ -86,7 +86,7 @@ The simulation supports multiple gravitational environments to demonstrate how g
 
 ---
 
-## 🔄 Experiment Flow
+## Experiment Flow
 
 ```text
 Select Drop Height
@@ -110,7 +110,7 @@ Experiment Results
 
 ---
 
-## 🔬 Physics
+## Physics
 
 ### Free Fall
 After release, the capsule accelerates according to the gravitational acceleration of the selected environment.
@@ -123,7 +123,7 @@ Near the bottom of the tower, the simulation represents non-contact magnetic bra
 
 ---
 
-## 📸 Screenshots
+## Screenshots
 
 <div align="center">
 
@@ -142,7 +142,7 @@ Near the bottom of the tower, the simulation represents non-contact magnetic bra
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 | Technology | Purpose |
 |------------|---------|
@@ -156,7 +156,7 @@ Near the bottom of the tower, the simulation represents non-contact magnetic bra
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```text
 drop-tower-telemetry-lab/
@@ -195,7 +195,7 @@ drop-tower-telemetry-lab/
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 - [Node.js](https://nodejs.org/) 18+
@@ -227,7 +227,7 @@ npm run dev
 
 ---
 
-## ☁️ Deployment
+## Deployment
 
 The application is deployed with Vercel.
 
