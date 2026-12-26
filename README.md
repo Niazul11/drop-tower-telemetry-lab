@@ -17,14 +17,14 @@ Explore free fall, gravitational acceleration, apparent weightlessness, and magn
 </p>
 
 <p>
-  <a href="https://drop-tower-telemetry-lab.vercel.app"><strong>Live Demo</strong></a>
+  <a href="https://drop-tower-niazul.pages.dev"><strong>Live Demo</strong></a>
   &nbsp;•&nbsp;
   <a href="https://github.com/Niazul11/drop-tower-telemetry-lab"><strong>GitHub Repository</strong></a>
 </p>
 
 <br />
 
-<a href="https://drop-tower-telemetry-lab.vercel.app">
+<a href="https://drop-tower-niazul.pages.dev">
   <img src="https://raw.githubusercontent.com/Niazul11/drop-tower-telemetry-lab/main/Screenshots/1.png" alt="Drop Tower Telemetry Lab Preview" width="100%" >
 </a>
 
@@ -253,4 +253,4 @@ npm test
 The application is deployed with Vercel.
 
 **Live Demo:**  
-[https://drop-tower-telemetry-lab.vercel.app](https://drop-tower-telemetry-lab.vercel.app)
+[https://drop-tower-niazul.pages.dev](https://drop-tower-niazul.pages.dev)
