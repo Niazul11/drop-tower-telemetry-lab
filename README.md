@@ -13,6 +13,7 @@ Explore free fall, gravitational acceleration, apparent weightlessness, and magn
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Three.js-WebGL-black?style=for-the-badge&logo=threedotjs&logoColor=white" alt="Three.js">
   <img src="https://img.shields.io/badge/Vite-7-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite">
+  <a href="https://github.com/Niazul11/drop-tower-telemetry-lab/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Niazul11/drop-tower-telemetry-lab/ci.yml?branch=main&amp;style=for-the-badge&amp;label=CI" alt="CI"></a>
 </p>
 
 <p>
