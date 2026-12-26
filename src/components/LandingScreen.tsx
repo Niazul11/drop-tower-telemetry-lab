@@ -28,12 +28,12 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
             <span>INTERACTIVE SCIENCE MUSEUM EXHIBIT</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold tracking-tight text-[var(--text-primary)] leading-none">
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold tracking-tight text-[var(--text-primary)] leading-none">
             Drop Tower <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--accent-cyan)] via-[var(--accent-lime)] to-[var(--accent-teal)]">
               Telemetry Lab
             </span>
-          </h1>
+          </h2>
 
           <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-xl leading-relaxed">
             Simulate free fall acceleration, apparent weightlessness (0.0g), and non-contact magnetic eddy-current braking in an interactive 3D physics laboratory.
@@ -99,7 +99,7 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
               </div>
               <div>
                 <h3 className="text-sm font-display font-bold text-[var(--text-primary)]">Planetary Gravity Fields</h3>
-                <p className="text-xs font-mono text-[var(--text-secondary)]">Simulate drops under Earth (1.00g), Moon (0.16g), Mars (0.38g), and Jupiter (2.53g)</p>
+                <p className="text-xs font-mono text-[var(--text-secondary)]">Simulate drops under Earth (1.00g), Moon (0.17g), Mars (0.38g), and Jupiter (2.53g)</p>
               </div>
             </div>
           </div>
