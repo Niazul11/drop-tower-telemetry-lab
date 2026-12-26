@@ -27,59 +27,58 @@ export const LiveSimulationScreen: React.FC<LiveSimulationScreenProps> = ({
 
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
+  const [restarts, setRestarts] = useState<number>(0);
+  const indexRef = useRef<number>(0); // the same index for the timer, which must not wait for a render
   const hasTriggeredCompleteRef = useRef<boolean>(false);
 
   // Reset completion state when inputs change
   useEffect(() => {
     hasTriggeredCompleteRef.current = false;
+    indexRef.current = 0;
     setCurrentIndex(0);
     setIsPaused(false);
+    setRestarts(0);
   }, [height, celestial.id]);
 
-  // Robust timer playback ticker (one 20 ms sample every 20 ms, so the drop plays in real time)
+  // Plays the samples by the clock, so the drop takes its real time also on a slow device: a late tick skips samples.
   useEffect(() => {
-    if (fullSeries.length === 0 || isPaused) return;
+    if (isPaused) return;
+    const last = fullSeries.length - 1;
+    const startedAt = performance.now() - fullSeries[indexRef.current].time * 1000;
 
     const interval = setInterval(() => {
-      setCurrentIndex((prev) => {
-        if (prev >= fullSeries.length - 1) {
-          clearInterval(interval);
-          if (!hasTriggeredCompleteRef.current) {
-            hasTriggeredCompleteRef.current = true;
-            soundFx.playCompleteChime();
-            setTimeout(() => {
-              onSimulationComplete(fullSeries);
-            }, 600);
-          }
-          return prev;
+      const elapsed = (performance.now() - startedAt) / 1000;
+      const before = indexRef.current;
+      let next = before;
+      while (next < last && fullSeries[next + 1].time <= elapsed) next++;
+
+      if (next !== before) {
+        const point = fullSeries[next];
+        if (point.phase !== fullSeries[before].phase) {
+          if (point.phase === 'FREE_FALL') soundFx.playReleaseLatch();
+          if (point.phase === 'BRAKING') soundFx.playBrakeEngage(point.gForce);
+          if (point.phase === 'SAFE') soundFx.playLandingImpact();
+        } else if (Math.floor(next / 4) !== Math.floor(before / 4)) {
+          // A short sound every fourth sample while the phase continues
+          if (point.phase === 'FREE_FALL') soundFx.playFreefallAirRush(Math.min(1, point.velocity / summary.maxVelocity));
+          if (point.phase === 'BRAKING') soundFx.playBrakeEngage(point.gForce);
         }
+        indexRef.current = next;
+        setCurrentIndex(next);
+      }
 
-        const currentPoint = fullSeries[prev];
-        const nextPoint = fullSeries[prev + 1];
-
-        // Trigger procedural sound on state transition & continuous effects
-        if (currentPoint && nextPoint) {
-          if (currentPoint.phase !== nextPoint.phase) {
-            if (nextPoint.phase === 'FREE_FALL') soundFx.playReleaseLatch();
-            if (nextPoint.phase === 'BRAKING') soundFx.playBrakeEngage(nextPoint.gForce);
-            if (nextPoint.phase === 'SAFE') soundFx.playLandingImpact();
-          } else {
-            // Subtle continuous sound ticks
-            if (nextPoint.phase === 'FREE_FALL' && prev % 4 === 0) {
-              const maxV = summary.maxVelocity;
-              soundFx.playFreefallAirRush(Math.min(1.0, nextPoint.velocity / maxV));
-            } else if (nextPoint.phase === 'BRAKING' && prev % 3 === 0) {
-              soundFx.playBrakeEngage(nextPoint.gForce);
-            }
-          }
+      if (next === last) {
+        clearInterval(interval);
+        if (!hasTriggeredCompleteRef.current) {
+          hasTriggeredCompleteRef.current = true;
+          soundFx.playCompleteChime();
+          setTimeout(() => onSimulationComplete(fullSeries), 600);
         }
-
-        return prev + 1;
-      });
+      }
     }, 20);
 
     return () => clearInterval(interval);
-  }, [fullSeries, isPaused, onSimulationComplete]);
+  }, [fullSeries, isPaused, restarts, onSimulationComplete]);
 
   const currentDataPoint: TelemetryDataPoint = fullSeries[currentIndex] || fullSeries[0] || {
     time: 0,
@@ -159,8 +158,10 @@ export const LiveSimulationScreen: React.FC<LiveSimulationScreenProps> = ({
             onClick={() => {
               soundFx.playButtonTap();
               hasTriggeredCompleteRef.current = false;
+              indexRef.current = 0;
               setCurrentIndex(0);
               setIsPaused(false);
+              setRestarts((n) => n + 1); // starts the clock again, also when it was not paused
             }}
             className="p-2 rounded-xl bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-cyan)] transition-all cursor-pointer"
             title="Restart Simulation"
