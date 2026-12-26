@@ -43,6 +43,9 @@ export const CELESTIAL_BODIES: Record<CelestialBody, CelestialInfo> = {
   },
 };
 
+// g-forces are always given in Earth g, whichever planet the tower stands on.
+const EARTH_G = 9.81;
+
 export const AVAILABLE_HEIGHTS = [10, 20, 30, 40]; // meters
 
 /**
@@ -66,10 +69,11 @@ export function calculatePhysicsPreview(height: number, bodyKey: CelestialBody =
   
   const totalFallTime = freeFallTime + brakingTime;
   
-  // Felt G-force during magnetic braking = 1.0 + (deceleration / g_earth)
-  const peakG = 1.0 + (brakeDeceleration / 9.81);
+  // The seat has to stop the rider and also carry the rider's weight on that planet: (a + g) / g_earth.
+  // The brakes act over a quarter of the height, so a = 3g and the rider always feels 4 times the local weight.
+  const peakG = (brakeDeceleration + g) / EARTH_G;
   
-  // Kinetic energy for standard 80kg capsule payload: E_k = 0.5 * m * v^2
+  // Kinetic energy of an 80 kg payload when the brakes engage: E_k = 0.5 * m * v^2
   const payloadMass = 80; // kg
   const impactEnergykJ = (0.5 * payloadMass * maxVelocity * maxVelocity) / 1000;
 
@@ -87,6 +91,13 @@ export function calculatePhysicsPreview(height: number, bodyKey: CelestialBody =
   };
 }
 
+// The times of the samples in one phase: every 20 ms, and always one exactly at the end.
+function sampleTimes(duration: number): number[] {
+  const times: number[] = [];
+  for (let i = 1; i * 0.02 < duration - 0.001; i++) times.push(i * 0.02);
+  return [...times, duration];
+}
+
 /**
  * Generates high-frequency time-series telemetry data for the entire drop.
  */
@@ -96,12 +107,9 @@ export function generateFullTelemetrySeries(height: number, bodyKey: CelestialBo
   const { freeFallTime, brakingTime, totalFallTime, maxVelocity, peakG, impactEnergykJ } = preview;
   
   const points: TelemetryDataPoint[] = [];
-  const dt = 0.02; // 50 samples per second
   const freeFallDist = height * 0.75;
   const brakingDist = height * 0.25;
   const brakeDecel = (maxVelocity * maxVelocity) / (2 * brakingDist);
-
-  let t = 0;
 
   // Initial Armed State point
   points.push({
@@ -115,9 +123,7 @@ export function generateFullTelemetrySeries(height: number, bodyKey: CelestialBo
   });
 
   // Free fall phase
-  while (t <= freeFallTime) {
-    t += dt;
-    const currentT = Math.min(t, freeFallTime);
+  for (const currentT of sampleTimes(freeFallTime)) {
     const alt = Math.max(brakingDist, height - 0.5 * g * currentT * currentT);
     const vel = g * currentT;
     const accel = g;
@@ -137,10 +143,7 @@ export function generateFullTelemetrySeries(height: number, bodyKey: CelestialBo
   }
 
   // Magnetic Braking phase
-  let tBrake = 0;
-  while (tBrake <= brakingTime) {
-    tBrake += dt;
-    const currentTBrake = Math.min(tBrake, brakingTime);
+  for (const currentTBrake of sampleTimes(brakingTime)) {
     const overallT = freeFallTime + currentTBrake;
     
     // v(t) = maxVelocity - brakeDecel * t
@@ -148,16 +151,12 @@ export function generateFullTelemetrySeries(height: number, bodyKey: CelestialBo
     // h(t) = brakingDist - (maxVelocity * t - 0.5 * brakeDecel * t^2)
     const alt = Math.max(0, brakingDist - (maxVelocity * currentTBrake - 0.5 * brakeDecel * currentTBrake * currentTBrake));
     
-    // Smooth magnetic braking curve ramping up then down
-    const brakeRatio = Math.sin((currentTBrake / brakingTime) * Math.PI);
-    const currentG = 1.0 + (brakeDecel / 9.81) * (0.6 + 0.8 * brakeRatio);
-    
     points.push({
       time: Number(overallT.toFixed(3)),
       altitude: Number(alt.toFixed(2)),
       velocity: Number(vel.toFixed(2)),
       acceleration: Number((-brakeDecel).toFixed(2)),
-      gForce: Number(currentG.toFixed(2)),
+      gForce: Number(peakG.toFixed(2)), // constant, because the deceleration is constant
       apparentWeightlessness: 0,
       phase: 'BRAKING',
     });

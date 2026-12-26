@@ -69,7 +69,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
           <p className="text-3xl sm:text-4xl font-display font-extrabold text-[var(--accent-amber)]">
             {summary.peakG} <span className="text-sm font-mono font-normal text-[var(--text-secondary)]">g</span>
           </p>
-          <span className="text-[11px] font-mono text-[var(--text-muted)] block">Peak value during magnetic braking</span>
+          <span className="text-[11px] font-mono text-[var(--text-muted)] block">Felt during magnetic braking, in Earth g</span>
         </div>
 
         {/* Max Velocity */}
@@ -102,7 +102,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
           <p className="text-3xl sm:text-4xl font-display font-extrabold text-[var(--accent-green)]">
             {summary.impactEnergykJ} <span className="text-sm font-mono font-normal text-[var(--text-secondary)]">kJ</span>
           </p>
-          <span className="text-[11px] font-mono text-[var(--text-muted)] block">Kinetic energy dissipated by eddy brakes</span>
+          <span className="text-[11px] font-mono text-[var(--text-muted)] block">Of an 80 kg payload when the brakes engage</span>
         </div>
       </div>
 

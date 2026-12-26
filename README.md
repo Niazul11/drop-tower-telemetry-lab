@@ -12,7 +12,7 @@ Explore free fall, gravitational acceleration, apparent weightlessness, and magn
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=white" alt="React">
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Three.js-WebGL-black?style=for-the-badge&logo=threedotjs&logoColor=white" alt="Three.js">
-  <img src="https://img.shields.io/badge/Vite-7-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite">
+  <img src="https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite">
   <a href="https://github.com/Niazul11/drop-tower-telemetry-lab/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Niazul11/drop-tower-telemetry-lab/ci.yml?branch=main&amp;style=for-the-badge&amp;label=CI" alt="CI"></a>
 </p>
 
@@ -81,7 +81,7 @@ The simulation supports multiple gravitational environments to demonstrate how g
 | Environment | Gravitational Acceleration | Relative Gravity |
 |:-----------:|---------------------------:|-----------------:|
 | 🌍 **Earth** | 9.81 m/s² | 1.00 g |
-| 🌙 **Moon** | 1.62 m/s² | 0.16 g |
+| 🌙 **Moon** | 1.62 m/s² | 0.17 g |
 | 🔴 **Mars** | 3.72 m/s² | 0.38 g |
 | 🟠 **Jupiter** | 24.79 m/s² | 2.53 g |
 
@@ -121,6 +121,18 @@ During free fall, the capsule and its contents accelerate together under gravity
 
 ### Magnetic Eddy-Current Braking
 Near the bottom of the tower, the simulation represents non-contact magnetic braking using eddy-current effects to decelerate the capsule.
+
+### The model
+
+The capsule falls freely for the top 75% of the height *h* and brakes with a constant deceleration over the last 25%. *g* is the gravity of the chosen planet.
+
+| Quantity | Formula | 30 m on Earth |
+|---|---|---:|
+| Speed when the brakes engage | v = √(2g · 0.75h) | 21.0 m/s |
+| Braking deceleration | a = v² / (2 · 0.25h) = 3g | 29.4 m/s² |
+| Force felt while braking | (a + g) / 9.81 | 4.0 g |
+
+Air resistance is left out. Real eddy-current brakes get weaker as the capsule slows down, so the constant deceleration is a simplification. `npm test` checks these formulas for every height and planet.
 
 ---
 
@@ -162,7 +174,6 @@ Near the bottom of the tower, the simulation represents non-contact magnetic bra
 ```text
 drop-tower-telemetry-lab/
 │
-├── assets/
 ├── Screenshots/
 │   ├── 1.png
 │   ├── 2.png
@@ -187,6 +198,9 @@ drop-tower-telemetry-lab/
 │   ├── App.tsx
 │   └── index.css
 │
+├── test/
+│   └── physics.test.ts
+│
 ├── .gitignore
 ├── index.html
 ├── package.json
@@ -206,7 +220,7 @@ drop-tower-telemetry-lab/
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/Niazul11/drop-tower-telemetry-lab.git](https://github.com/Niazul11/drop-tower-telemetry-lab.git)
+   git clone https://github.com/Niazul11/drop-tower-telemetry-lab.git
    ```
 
 2. **Navigate to the project directory:**
@@ -224,6 +238,12 @@ drop-tower-telemetry-lab/
 Start the development server:
 ```bash
 npm run dev
+```
+
+Check the types and the physics:
+```bash
+npm run lint
+npm test
 ```
 
 ---

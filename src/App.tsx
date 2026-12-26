@@ -1,24 +1,25 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { ScreenState, CelestialBody, TelemetryDataPoint, SimulationSummary, AccessibilitySettings } from './types';
+import { lazy, Suspense, useState, useEffect, useMemo, useRef } from 'react';
+import { ScreenState, CelestialBody, AccessibilitySettings } from './types';
 import { CELESTIAL_BODIES, generateFullTelemetrySeries } from './lib/physics';
 import { soundFx } from './lib/sound';
 
 import { HeaderNavigation } from './components/HeaderNavigation';
 import { LandingScreen } from './components/LandingScreen';
 import { HeightSelectionScreen } from './components/HeightSelectionScreen';
-import { CountdownScreen } from './components/CountdownScreen';
-import { LiveSimulationScreen } from './components/LiveSimulationScreen';
-import { TelemetryDashboardScreen } from './components/TelemetryDashboardScreen';
 import { ResultsScreen } from './components/ResultsScreen';
 
 import { SettingsModal } from './components/SettingsModal';
+
+// These screens need Three.js or the chart library, so they are downloaded only when they are used.
+const CountdownScreen = lazy(() => import('./components/CountdownScreen').then((m) => ({ default: m.CountdownScreen })));
+const LiveSimulationScreen = lazy(() => import('./components/LiveSimulationScreen').then((m) => ({ default: m.LiveSimulationScreen })));
+const TelemetryDashboardScreen = lazy(() => import('./components/TelemetryDashboardScreen').then((m) => ({ default: m.TelemetryDashboardScreen })));
 
 export default function App() {
   // App Navigation & Experiment State
   const [screen, setScreen] = useState<ScreenState>('landing');
   const [selectedHeight, setSelectedHeight] = useState<number>(30);
   const [celestialBodyKey, setCelestialBodyKey] = useState<CelestialBody>('earth');
-  const [telemetryHistory, setTelemetryHistory] = useState<TelemetryDataPoint[]>([]);
 
   // Modals state
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
@@ -105,8 +106,7 @@ export default function App() {
     setScreen('simulation');
   };
 
-  const handleSimulationFinished = (history: TelemetryDataPoint[]) => {
-    setTelemetryHistory(history);
+  const handleSimulationFinished = () => {
     setScreen('telemetry');
   };
 
@@ -126,22 +126,8 @@ export default function App() {
     setScreen('landing');
   };
 
-  // Pre-calculate summary stats for ResultsScreen
-  const activeSummary: SimulationSummary = telemetryHistory.length > 0
-    ? {
-        height: selectedHeight,
-        celestial: currentCelestial,
-        fallTime: telemetryHistory[telemetryHistory.length - 1].time,
-        freeFallDuration: Number((Math.sqrt((2 * selectedHeight * 0.75) / currentCelestial.gravity)).toFixed(2)),
-        brakingDuration: Number((telemetryHistory[telemetryHistory.length - 1].time - Math.sqrt((2 * selectedHeight * 0.75) / currentCelestial.gravity)).toFixed(2)),
-        maxVelocity: Number(Math.max(...telemetryHistory.map(p => p.velocity)).toFixed(1)),
-        maxVelocityKmH: Number((Math.max(...telemetryHistory.map(p => p.velocity)) * 3.6).toFixed(1)),
-        peakG: Number(Math.max(...telemetryHistory.map(p => p.gForce)).toFixed(2)),
-        avgAcceleration: currentCelestial.gravity,
-        impactEnergykJ: Number((0.5 * 80 * Math.pow(Math.max(...telemetryHistory.map(p => p.velocity)), 2) / 1000).toFixed(1)),
-        telemetryHistory,
-      }
-    : generateFullTelemetrySeries(selectedHeight, celestialBodyKey);
+  // The dashboard and the results use the same calculation as the simulation, so the numbers always agree.
+  const activeSummary = useMemo(() => generateFullTelemetrySeries(selectedHeight, celestialBodyKey), [selectedHeight, celestialBodyKey]);
 
   return (
     <div className={`min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col font-sans transition-colors duration-200 ${
@@ -160,6 +146,7 @@ export default function App() {
 
       {/* Main View Router Container */}
       <main className="flex-1 w-full flex flex-col items-center justify-center relative p-3 sm:p-6 max-w-7xl mx-auto">
+        <Suspense fallback={<p role="status" className="font-mono text-[var(--text-secondary)]">Loading…</p>}>
         {screen === 'landing' && (
           <LandingScreen
             onStart={handleStartExperience}
@@ -218,6 +205,7 @@ export default function App() {
             }}
           />
         )}
+        </Suspense>
       </main>
 
       {/* Settings & Accessibility Modal */}

@@ -17,7 +17,7 @@ interface HeightSelectionScreenProps {
 
 const GRAVITY_SPECS: Record<CelestialBody, { name: string; gravityText: string; gRatioText: string }> = {
   earth: { name: 'EARTH', gravityText: '9.81 m/s²', gRatioText: '1.00 g' },
-  moon: { name: 'MOON', gravityText: '1.62 m/s²', gRatioText: '0.16 g' },
+  moon: { name: 'MOON', gravityText: '1.62 m/s²', gRatioText: '0.17 g' },
   mars: { name: 'MARS', gravityText: '3.72 m/s²', gRatioText: '0.38 g' },
   jupiter: { name: 'JUPITER', gravityText: '24.79 m/s²', gRatioText: '2.53 g' },
 };

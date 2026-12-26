@@ -36,7 +36,7 @@ export const LiveSimulationScreen: React.FC<LiveSimulationScreenProps> = ({
     setIsPaused(false);
   }, [height, celestial.id]);
 
-  // Robust timer playback ticker (40 fps / 25ms per step)
+  // Robust timer playback ticker (one 20 ms sample every 20 ms, so the drop plays in real time)
   useEffect(() => {
     if (fullSeries.length === 0 || isPaused) return;
 
@@ -66,7 +66,7 @@ export const LiveSimulationScreen: React.FC<LiveSimulationScreenProps> = ({
           } else {
             // Subtle continuous sound ticks
             if (nextPoint.phase === 'FREE_FALL' && prev % 4 === 0) {
-              const maxV = summary.maxVelocityMetersPerSec || 20;
+              const maxV = summary.maxVelocity;
               soundFx.playFreefallAirRush(Math.min(1.0, nextPoint.velocity / maxV));
             } else if (nextPoint.phase === 'BRAKING' && prev % 3 === 0) {
               soundFx.playBrakeEngage(nextPoint.gForce);
@@ -76,7 +76,7 @@ export const LiveSimulationScreen: React.FC<LiveSimulationScreenProps> = ({
 
         return prev + 1;
       });
-    }, 25);
+    }, 20);
 
     return () => clearInterval(interval);
   }, [fullSeries, isPaused, onSimulationComplete]);
