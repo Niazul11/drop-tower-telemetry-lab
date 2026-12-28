@@ -112,7 +112,7 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
           <ShieldCheck className="w-4 h-4 text-[var(--accent-lime)]" />
           <span>PHYSICS SIMULATION • 50Hz TELEMETRY SAMPLING</span>
         </div>
-        <div>ACTIVE ENVIRONMENT: <span className="text-[var(--text-primary)] font-bold">{celestial.name.toUpperCase()} ({celestial.gravity}g)</span></div>
+        <div>ACTIVE ENVIRONMENT: <span className="text-[var(--text-primary)] font-bold">{celestial.name.toUpperCase()} ({celestial.gravity} m/s²)</span></div>
       </div>
 
       {/* Exhibit Guide Modal */}
