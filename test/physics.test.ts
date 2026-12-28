@@ -48,3 +48,10 @@ test('time never repeats or goes back, and the capsule never rises', () => {
     }
   });
 });
+
+test('each description gives the same gravity as the numbers', () => {
+  for (const body of bodies) {
+    const { description, gravity } = CELESTIAL_BODIES[body];
+    assert.ok(description.includes(`(${(gravity / 9.81).toFixed(2)}g)`), `${body}: ${description}`);
+  }
+});
