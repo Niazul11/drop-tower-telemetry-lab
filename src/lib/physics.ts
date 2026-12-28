@@ -17,7 +17,7 @@ export const CELESTIAL_BODIES: Record<CelestialBody, CelestialInfo> = {
     gravity: 1.62,
     gRatio: 0.165,
     color: '#D2D2D2',
-    description: 'Lunar gravity (0.165g). Extended float time with low acceleration.',
+    description: 'Lunar gravity (0.17g). Extended float time with low acceleration.',
     surfaceType: 'Regolith Lunar Outpost Base',
     skyColor: '#0F0F10',
   },
