@@ -1,256 +1,80 @@
-<div align="center">
+# Drop Tower
 
-# Drop Tower Telemetry Lab
+[![CI](https://github.com/Niazul11/drop-tower-telemetry-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Niazul11/drop-tower-telemetry-lab/actions/workflows/ci.yml)
 
-### Interactive 3D Physics Simulation
+A drop tower ride simulator that runs in the browser. You choose a world, a height and a weight, let the capsule fall, and see if the magnetic brake can stop it.
 
-Explore free fall, gravitational acceleration, apparent weightlessness, and magnetic eddy-current braking through an interactive simulated drop-tower experiment.
+**[Try it: drop-tower-niazul.pages.dev](https://drop-tower-niazul.pages.dev)**
 
-<br />
+![The tower on Earth with the controls below it](Screenshots/home.jpg)
 
-<p>
-  <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=white" alt="React">
-  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
-  <img src="https://img.shields.io/badge/Three.js-WebGL-black?style=for-the-badge&logo=threedotjs&logoColor=white" alt="Three.js">
-  <img src="https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite">
-  <a href="https://github.com/Niazul11/drop-tower-telemetry-lab/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Niazul11/drop-tower-telemetry-lab/ci.yml?branch=main&amp;style=for-the-badge&amp;label=CI" alt="CI"></a>
-</p>
+## What you can do
 
-<p>
-  <a href="https://drop-tower-niazul.pages.dev"><strong>Live Demo</strong></a>
-  &nbsp;•&nbsp;
-  <a href="https://github.com/Niazul11/drop-tower-telemetry-lab"><strong>GitHub Repository</strong></a>
-</p>
+- Drop a capsule on Earth, the Moon, Mars or Jupiter, from 10 to 60 m, with 300 to 1500 kg
+- Drop the same capsule on two worlds at once and compare them
+- Replay the drop, slow it down, or drag along the graph to any moment
+- Ride inside the capsule, and switch between day and night
+- Switch the air resistance off
+- Copy a link to an experiment, or download its data as CSV
 
-<br />
+| Two worlds at once | Inside the capsule on the Moon |
+|---|---|
+| ![Earth and Jupiter side by side](Screenshots/compare.jpg) | ![The view from the capsule at night](Screenshots/inside.jpg) |
 
-<a href="https://drop-tower-niazul.pages.dev">
-  <img src="https://raw.githubusercontent.com/Niazul11/drop-tower-telemetry-lab/main/Screenshots/1.png" alt="Drop Tower Telemetry Lab Preview" width="100%" >
-</a>
+## The physics
 
-</div>
+Three forces act on the capsule: gravity, the brake and the air.
 
----
+The brake is an eddy-current brake, the kind real drop towers use. Magnets on the capsule pass copper fins on the lowest 40% of the tower. The force depends on the speed *v*:
 
-## Overview
-
-**Drop Tower Telemetry Lab** is an interactive browser-based 3D physics simulation built around a virtual drop-tower experiment.
-
-Users can select a drop height and gravitational environment, observe the capsule during free fall and magnetic braking, and analyze the resulting simulation data through telemetry and charts.
-
-The application combines interactive 3D visualization, physics simulation, telemetry monitoring, and responsive interface design into a single interactive physics experience.
-
----
-
-## Features
-
-### 3D Simulation
-- Interactive Three.js/WebGL drop-tower environment
-- 3D tower and capsule visualization
-- Free-fall motion
-- Magnetic eddy-current braking visualization
-- Interactive camera controls
-
-### Experiment Configuration
-- Configurable drop height
-- Earth, Moon, Mars, and Jupiter gravity environments
-- Gravity-dependent simulation behavior
-- Experiment parameter preview
-- Countdown and release sequence
-
-### Telemetry & Results
-- Altitude and velocity tracking
-- Acceleration & G-force visualization
-- Simulation time and telemetry charts
-- Fall duration and maximum velocity
-- Peak G-force & gravity environment comparison
-
-### User Experience
-- Responsive mobile, tablet, laptop, and desktop layouts
-- Dark mode, light mode, and system theme preference
-- High-contrast mode & reduced-motion support
-- Touch-friendly controls
-- Interactive sound feedback
-
----
-
-## Gravity Environments
-
-The simulation supports multiple gravitational environments to demonstrate how gravitational acceleration affects the simulated drop.
-
-| Environment | Gravitational Acceleration | Relative Gravity |
-|:-----------:|---------------------------:|-----------------:|
-| 🌍 **Earth** | 9.81 m/s² | 1.00 g |
-| 🌙 **Moon** | 1.62 m/s² | 0.17 g |
-| 🔴 **Mars** | 3.72 m/s² | 0.38 g |
-| 🟠 **Jupiter** | 24.79 m/s² | 2.53 g |
-
----
-
-## Experiment Flow
-
-```text
-Select Drop Height
-        ↓
-Select Gravity Environment
-        ↓
-Review Parameters
-        ↓
-Countdown
-        ↓
-Release
-        ↓
-Free Fall
-        ↓
-Magnetic Braking
-        ↓
-Telemetry Analysis
-        ↓
-Experiment Results
+```
+F(v) = 2 · Fmax · (v / vc) / (1 + (v / vc)²)      Fmax = 32 kN, vc = 9 m/s
 ```
 
----
+It is strongest at the critical speed *vc* and weaker both below and above it. That has two results you can see in the simulator: a capsule that comes in too fast or too heavy runs through the brake, and the magnets alone never stop it completely. A clamp catches it at 1.5 m/s.
 
-## Physics
+The equation of motion is solved with the fourth-order Runge-Kutta method, 240 steps per second. The whole drop is calculated first and then played back, so the frame rate of the computer cannot change the result.
 
-### Free Fall
-After release, the capsule accelerates according to the gravitational acceleration of the selected environment.
+The same 800 kg capsule from 40 m:
 
-### Apparent Weightlessness
-During free fall, the capsule and its contents accelerate together under gravity, producing the condition commonly described as apparent weightlessness.
+| World | Gravity | Top speed | Highest force | Result |
+|---|---:|---:|---:|---|
+| Earth | 9.81 m/s² | 76 km/h | 4.1 g | stops with 5.4 m to spare |
+| Moon | 1.62 m/s² | 32 km/h | 2.8 g | stops with 13.5 m to spare |
+| Mars | 3.72 m/s² | 48 km/h | 4.1 g | stops with 11.9 m to spare |
+| Jupiter | 24.79 m/s² | 135 km/h | 2.0 g | crashes |
 
-### Magnetic Eddy-Current Braking
-Near the bottom of the tower, the simulation represents non-contact magnetic braking using eddy-current effects to decelerate the capsule.
+### What is simplified
 
-### The model
+- The brake values are chosen to give a believable ride. They do not belong to a real tower.
+- Jupiter has no solid ground, so its tower stands on a floating platform.
+- The force of a crash itself is not calculated, only the speed at the bottom.
+- The shape of the tower and the time of day change the picture, not the physics.
 
-The capsule falls freely for the top 75% of the height *h* and brakes with a constant deceleration over the last 25%. *g* is the gravity of the chosen planet.
+## The code
 
-| Quantity | Formula | 30 m on Earth |
-|---|---|---:|
-| Speed when the brakes engage | v = √(2g · 0.75h) | 21.0 m/s |
-| Braking deceleration | a = v² / (2 · 0.25h) = 3g | 29.4 m/s² |
-| Force felt while braking | (a + g) / 9.81 | 4.0 g |
+| Path | What it does |
+|---|---|
+| `src/lib/simulate.ts` | The physics, without any drawing |
+| `src/lib/share.ts` | Links and CSV files |
+| `src/lib/words.ts` | Turns a result into a sentence |
+| `src/scene/world.ts` | Builds the four worlds and the three towers |
+| `src/scene/Stage.ts` | Camera, split view and drawing, only when something changes |
+| `src/App.tsx` | The controls and the replay |
 
-Air resistance is left out. Real eddy-current brakes get weaker as the capsule slows down, so the constant deceleration is a simplification. `npm test` checks these formulas for every height and planet.
+Built with React, TypeScript, Three.js and Vite. The 3D models are made in code, so there are no model files to load.
 
----
+The tests in `test/` compare the simulation with the free fall formulas, check that energy is kept, check that a four times smaller step gives the same answer, and go through every world with different heights and weights.
 
-## Screenshots
+## Run it
 
-<div align="center">
+You need [Node.js](https://nodejs.org) 20 or newer.
 
-### Interface & Simulation
-
-  <img src="https://raw.githubusercontent.com/Niazul11/drop-tower-telemetry-lab/main/Screenshots/2.png" alt="Height and Gravity Selection" width="49%" style="border-radius: 8px;">
-  <img src="https://raw.githubusercontent.com/Niazul11/drop-tower-telemetry-lab/main/Screenshots/3.png" alt="Live 3D Simulation" width="49%" style="border-radius: 8px;">
-
-<br><br>
-
-  <img src="https://raw.githubusercontent.com/Niazul11/drop-tower-telemetry-lab/main/Screenshots/4.png" alt="Telemetry Dashboard" width="49%" style="border-radius: 8px;">
-  <img src="https://raw.githubusercontent.com/Niazul11/drop-tower-telemetry-lab/main/Screenshots/5.png" alt="Experiment Results" width="49%" style="border-radius: 8px;">
-</div>
-
-<br>
-
----
-
-## Technology Stack
-
-| Technology | Purpose |
-|------------|---------|
-| **React** | User interface |
-| **TypeScript** | Type-safe development |
-| **Three.js** | 3D/WebGL visualization |
-| **Vite** | Development and production tooling |
-| **Tailwind CSS** | Responsive UI styling |
-| **Recharts** | Telemetry visualization |
-| **Lucide React** | Interface icons |
-
----
-
-## Project Structure
-
-```text
-drop-tower-telemetry-lab/
-│
-├── Screenshots/
-│   ├── 1.png
-│   ├── 2.png
-│   ├── 3.png
-│   ├── 4.png
-│   └── 5.png
-│
-├── src/
-│   ├── components/
-│   │   ├── LandingScreen.tsx
-│   │   ├── HeightSelectionScreen.tsx
-│   │   ├── CountdownScreen.tsx
-│   │   ├── LiveSimulationScreen.tsx
-│   │   ├── TelemetryDashboardScreen.tsx
-│   │   ├── ResultsScreen.tsx
-│   │   └── ThreeTowerCanvas.tsx
-│   │
-│   ├── lib/
-│   │   ├── physics.ts
-│   │   └── sound.ts
-│   │
-│   ├── App.tsx
-│   └── index.css
-│
-├── test/
-│   └── physics.test.ts
-│
-├── .gitignore
-├── index.html
-├── package.json
-├── tsconfig.json
-└── vite.config.ts
-```
-
----
-
-## Getting Started
-
-### Prerequisites
-- [Node.js](https://nodejs.org/) 18+
-- npm
-
-### Installation
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/Niazul11/drop-tower-telemetry-lab.git
-   ```
-
-2. **Navigate to the project directory:**
-   ```bash
-   cd drop-tower-telemetry-lab
-   ```
-
-3. **Install the dependencies:**
-   ```bash
-   npm install
-   ```
-
-### Run Locally
-
-Start the development server:
 ```bash
+git clone https://github.com/Niazul11/drop-tower-telemetry-lab.git
+cd drop-tower-telemetry-lab
+npm install
 npm run dev
 ```
 
-Check the types and the physics:
-```bash
-npm run lint
-npm test
-```
-
----
-
-## Deployment
-
-The application is deployed with Vercel.
-
-**Live Demo:**  
-[https://drop-tower-niazul.pages.dev](https://drop-tower-niazul.pages.dev)
+Then open http://localhost:3000. `npm test` runs the tests and `npm run lint` checks the types.
